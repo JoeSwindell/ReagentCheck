@@ -8,7 +8,7 @@ local ADDON, ns = ...
 
 local RC = {}
 ns.RC = RC
-RC.VERSION = "0.2.0"
+RC.VERSION = "0.3.0"
 
 local BASIC_REAGENT = 1 -- Enum.CraftingReagentType.Basic
 
@@ -16,6 +16,7 @@ local DEFAULTS = {
     tooltip = true,         -- add lines to item tooltips
     showUnlearned = true,   -- red X line for recipes you have not learned yet
     showAlts = false,       -- also list recipes your other characters know
+    showSkillUp = true,     -- colour known recipes by difficulty and tag skill-ups
     maxNames = 4,           -- recipe names listed before "and N more"
     hiddenProfs = {},       -- [profession name] = true to leave it off tooltips
     minimapHidden = false,
@@ -58,7 +59,10 @@ end
 --   chars = { ["Name-Realm"] = { profs = { ["Tailoring"] = {
 --       scanned = time(),
 --       recipes = { [recipeID] = { name = "Linen Bag", learned = true,
---                                  reagents = { [itemID] = count } } },
+--                                  reagents = { [itemID] = count },
+--                                  diff = 0..3,    -- Enum.TradeskillRelativeDifficulty when read
+--                                  up = true/false -- canSkillUp when read (nil if unknown)
+--       } },
 --   } } } },
 -- }
 ------------------------------------------------------------------------
@@ -88,11 +92,31 @@ function RC.Me()
     return c, key
 end
 
+-- Whether a known recipe still gives skill points, from what the window said when it was read.
+-- Enum.TradeskillRelativeDifficulty: 0 Optimal (orange), 1 Medium (yellow), 2 Easy (green),
+-- 3 Trivial (gray). Returns nil when the client gave neither field.
+function RC.SkillUp(r)
+    if r.up == false or r.diff == 3 then return false end
+    if r.up == true or (r.diff and r.diff < 3) then return true end
+    return nil
+end
+
 ------------------------------------------------------------------------
--- Ingredient index: itemID -> list of { prof, char (nil = me), known = {names}, unknown = {names} }
--- Sorted: your own professions first (by name), then other characters'.
+-- Ingredient index: itemID -> list of
+--   { prof, char (nil = me), known = { {name, diff, up} }, unknown = { {name} }, anyUp }
+-- Sorted: your own professions first (by name), then other characters'. Within a line,
+-- recipes that still give skill-ups come first (hardest first), then by name.
 ------------------------------------------------------------------------
 local index = {}
+
+local function ByUsefulness(a, b)
+    local ua, ub = a.up and 0 or 1, b.up and 0 or 1
+    if ua ~= ub then return ua < ub end
+    if a.up and (a.diff or 9) ~= (b.diff or 9) then return (a.diff or 9) < (b.diff or 9) end
+    return a.name < b.name
+end
+
+local function ByName(a, b) return a.name < b.name end
 
 local function AddProf(prof, p, charName, withUnknown)
     if RC.settings.hiddenProfs[prof] then return end
@@ -105,14 +129,19 @@ local function AddProf(prof, p, charName, withUnknown)
                     e = { prof = prof, char = charName, known = {}, unknown = {} }
                     entries[itemID] = e
                 end
-                local list = r.learned and e.known or e.unknown
-                list[#list + 1] = r.name
+                if r.learned then
+                    local up = RC.SkillUp(r)
+                    e.known[#e.known + 1] = { name = r.name, diff = r.diff, up = up }
+                    if up then e.anyUp = true end
+                else
+                    e.unknown[#e.unknown + 1] = { name = r.name }
+                end
             end
         end
     end
     for itemID, e in pairs(entries) do
-        table.sort(e.known)
-        table.sort(e.unknown)
+        table.sort(e.known, ByUsefulness)
+        table.sort(e.unknown, ByName)
         index[itemID] = index[itemID] or {}
         table.insert(index[itemID], e)
     end
@@ -245,11 +274,17 @@ function RC.Scan()
             local old = p.recipes[recipeID]
             local reagents = ReadReagents(recipeID) or (old and old.reagents)
             if reagents then
+                local diff = info.relativeDifficulty
+                if type(diff) ~= "number" or RC.IsSecret(diff) then diff = nil end
+                local up = info.canSkillUp
+                if type(up) ~= "boolean" or not info.learned then up = nil end
                 p.recipes[recipeID] = {
                     name = info.name,
                     -- Recipes are never unlearned; keep "learned" even if a later read disagrees.
                     learned = (info.learned and true) or (old and old.learned) or false,
                     reagents = reagents,
+                    diff = info.learned and diff or nil,
+                    up = up,
                 }
                 withReagents = withReagents + 1
             end

@@ -2,7 +2,7 @@
 ## Title: ReagentCheck
 ## Notes: Marks item tooltips with a green check when the item is a reagent in a recipe you know (Cooking, First Aid, Tailoring and every other profession), and a red X for recipes you haven't learned yet.
 ## Author: JoeSwindell
-## Version: 0.2.0
+## Version: 0.3.0
 ## SavedVariables: ReagentCheckDB
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10
 

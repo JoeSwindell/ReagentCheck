@@ -1,3 +1,15 @@
+# ReagentCheck 0.3.0
+
+## New
+- **Skill-up marker.** Recipe names on the tooltip are colored like the profession window:
+  orange, yellow and green still give skill points, gray no longer does. Lines with at least one
+  skill-up recipe end in an orange **(skill up)** tag, and those recipes are listed first, so
+  they aren't hidden behind "and N more".
+- Setting: "Color recipes by difficulty and mark skill-ups" (on).
+
+Colors are as of the last time you opened that profession window. ReagentCheck re-reads the
+window whenever it opens and while you craft, so they stay current as you level.
+
 # ReagentCheck 0.2.0
 
 **Renamed from CookingCheck**, because it now covers every profession.

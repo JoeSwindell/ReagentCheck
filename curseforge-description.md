@@ -4,8 +4,9 @@ Know at a glance whether that cloth, herb, ore or meat in your bags is worth kee
 
 ReagentCheck adds a line per profession to item tooltips in World of Warcraft: Forever:
 
-- ✅ **Tailoring: used in Bolt of Linen Cloth, Brown Linen Shirt** — the item is a reagent in
-  recipes this character knows.
+- ✅ **Tailoring: used in Bolt of Linen Cloth, Brown Linen Shirt (skill up)** — the item is a
+  reagent in recipes this character knows. Recipe names are colored like the profession window
+  (orange, yellow, green, gray), and **(skill up)** means one of them still gives skill points.
 - ❌ **Tailoring (not learned): Brown Linen Robe** — it's only used in recipes you haven't learned yet.
 - Optional: ✅ **Leatherworking (Thorilium): Light Armor Kit** — recipes your other characters know.
 
@@ -27,6 +28,7 @@ Options > AddOns:
 - Mark reagents on item tooltips (on)
 - Also list recipes you haven't learned (on)
 - Also list recipes your other characters know (off)
+- Color recipes by difficulty and mark skill-ups (on)
 - Show minimap button (on)
 - Recipe names shown per profession (4, then "and N more")
 - Your recorded professions, each with a show/hide checkbox and a Forget button

@@ -3,7 +3,8 @@
 A World of Warcraft: Forever addon (client 1.60.1, Interface 16001) that marks item tooltips
 when an item is a reagent in your profession recipes:
 
-- ✓ **Tailoring: used in Bolt of Linen Cloth** — a recipe this character knows (green).
+- ✓ **Tailoring: used in Bolt of Linen Cloth (skill up)** — a recipe this character knows (green);
+  recipe names colored by difficulty like the profession window, with a tag when one still gives skill points.
 - ✗ **Tailoring (not learned): Brown Linen Robe** — only in recipes you haven't learned (red).
 - Optional: ✓ **Leatherworking (Thorilium): Light Armor Kit** — your other characters' recipes (blue).
 

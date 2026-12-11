@@ -7,11 +7,20 @@ local RC = ns.RC
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t"
 local CROSS = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14|t"
 
-local function NameList(names, max)
-    if #names <= max then return table.concat(names, ", ") end
+-- Profession window colours by Enum.TradeskillRelativeDifficulty (0 orange .. 3 gray).
+local DIFF_COLOR = { [0] = "ffff8040", [1] = "ffffff00", [2] = "ff40c040", [3] = "ff808080" }
+local SKILL_UP_TAG = " |cffff8040(skill up)|r"
+
+local function NameList(list, max, colorize)
     local shown = {}
-    for i = 1, max do shown[i] = names[i] end
-    return table.concat(shown, ", ") .. (" and %d more"):format(#names - max)
+    for i = 1, math.min(#list, max) do
+        local r = list[i]
+        local color = colorize and (r.up == false and DIFF_COLOR[3] or DIFF_COLOR[r.diff])
+        shown[i] = color and ("|c" .. color .. r.name .. "|r") or r.name
+    end
+    local text = table.concat(shown, ", ")
+    if #list > max then text = text .. (" and %d more"):format(#list - max) end
+    return text
 end
 
 local function OnItemTooltip(tooltip, data)
@@ -25,18 +34,21 @@ local function OnItemTooltip(tooltip, data)
     if not entries then return end
     local max = math.max(1, tonumber(RC.settings.maxNames) or 4)
     local unlearned = RC.settings.showUnlearned
+    local skill = RC.settings.showSkillUp
     for _, e in ipairs(entries) do
         local label = e.char and (e.prof .. " (" .. e.char .. ")") or e.prof
         if #e.known > 0 then
+            local names = NameList(e.known, max, skill)
+            local tag = (skill and e.anyUp) and SKILL_UP_TAG or ""
             if e.char then
-                tooltip:AddLine(CHECK .. " " .. label .. ": " .. NameList(e.known, max), 0.55, 0.85, 1, true)
+                tooltip:AddLine(CHECK .. " " .. label .. ": " .. names .. tag, 0.55, 0.85, 1, true)
             else
-                tooltip:AddLine(CHECK .. " " .. label .. ": used in " .. NameList(e.known, max), 0.25, 1, 0.25, true)
+                tooltip:AddLine(CHECK .. " " .. label .. ": used in " .. names .. tag, 0.25, 1, 0.25, true)
             end
         end
         if unlearned and not e.char and #e.unknown > 0 then
             local prefix = #e.known > 0 and (label .. " not learned yet: ") or (label .. " (not learned): ")
-            tooltip:AddLine(CROSS .. " " .. prefix .. NameList(e.unknown, max), 1, 0.4, 0.4, true)
+            tooltip:AddLine(CROSS .. " " .. prefix .. NameList(e.unknown, max, false), 1, 0.4, 0.4, true)
         end
     end
 end

@@ -9,7 +9,7 @@ local MAX_ROWS = 8
 -- Settings window
 ------------------------------------------------------------------------
 local win = CreateFrame("Frame", "ReagentCheckOptions", UIParent, "BasicFrameTemplateWithInset")
-win:SetSize(380, 300)
+win:SetSize(380, 324)
 win:SetPoint("CENTER")
 win:SetFrameStrata("DIALOG")
 win:SetMovable(true)
@@ -59,18 +59,21 @@ AddCheck("showUnlearned", "Also list recipes you haven't learned (red X)", -56)
 AddCheck("showAlts", "Also list recipes your other characters know", -80, function()
     RC.RebuildIndex()
 end)
-local miniCheck = AddCheck(nil, "Show minimap button", -104, function(on)
+AddCheck("showSkillUp", "Color recipes by difficulty and mark skill-ups", -104, function()
+    RC.RebuildIndex()
+end)
+local miniCheck = AddCheck(nil, "Show minimap button", -128, function(on)
     RC.settings.minimapHidden = not on
     RC.ApplyMinimap()
 end)
 
 -- Number of recipe names listed before "and N more".
 local maxLabel = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-maxLabel:SetPoint("TOPLEFT", 22, -138)
+maxLabel:SetPoint("TOPLEFT", 22, -162)
 local function StepButton(text, x, delta)
     local b = CreateFrame("Button", nil, body, "UIPanelButtonTemplate")
     b:SetSize(24, 22)
-    b:SetPoint("TOPLEFT", x, -133)
+    b:SetPoint("TOPLEFT", x, -157)
     b:SetText(text)
     b:SetScript("OnClick", function()
         local n = (tonumber(RC.settings.maxNames) or 4) + delta
@@ -83,12 +86,12 @@ StepButton("+", 318, 1)
 
 -- One row per recorded profession: show on tooltips, counts, Forget.
 local header = body:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-header:SetPoint("TOPLEFT", 22, -170)
+header:SetPoint("TOPLEFT", 22, -194)
 header:SetText("Professions recorded for this character")
 
 local rows = {}
 for i = 1, MAX_ROWS do
-    local y = -186 - (i - 1) * 26
+    local y = -210 - (i - 1) * 26
     local cb = NewCheck(body, 16, y)
     cb.label:SetWidth(240)
     local forget = CreateFrame("Button", nil, body, "UIPanelButtonTemplate")
@@ -139,7 +142,7 @@ function RC.RefreshOptions()
         end
     end
     local n = math.min(#profs, MAX_ROWS)
-    local bottom = -186 - n * 26 - 8
+    local bottom = -210 - n * 26 - 8
     help:ClearAllPoints()
     help:SetPoint("TOPLEFT", 22, bottom)
     help:SetPoint("RIGHT", win, "RIGHT", -16, 0)
