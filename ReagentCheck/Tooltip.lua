@@ -9,7 +9,17 @@ local CROSS = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14|t"
 
 -- Profession window colours by Enum.TradeskillRelativeDifficulty (0 orange .. 3 gray).
 local DIFF_COLOR = { [0] = "ffff8040", [1] = "ffffff00", [2] = "ff40c040", [3] = "ff808080" }
-local SKILL_UP_TAG = " |cffff8040(skill up)|r"
+
+-- " (skill up)" in the colour of the line's best skill-up recipe. Known recipes are sorted
+-- skill-ups first, hardest first, so that is the first one with up set.
+local function SkillUpTag(known)
+    for _, r in ipairs(known) do
+        if r.up then
+            return " |c" .. (DIFF_COLOR[r.diff] or DIFF_COLOR[0]) .. "(skill up)|r"
+        end
+    end
+    return ""
+end
 
 local function NameList(list, max, colorize)
     local shown = {}
@@ -39,7 +49,7 @@ local function OnItemTooltip(tooltip, data)
         local label = e.char and (e.prof .. " (" .. e.char .. ")") or e.prof
         if #e.known > 0 then
             local names = NameList(e.known, max, skill)
-            local tag = (skill and e.anyUp) and SKILL_UP_TAG or ""
+            local tag = (skill and e.anyUp) and SkillUpTag(e.known) or ""
             if e.char then
                 tooltip:AddLine(CHECK .. " " .. label .. ": " .. names .. tag, 0.55, 0.85, 1, true)
             else

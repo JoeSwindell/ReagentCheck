@@ -1,4 +1,4 @@
-# Uploading ReagentCheck 0.3.0 to CurseForge
+# Uploading ReagentCheck 0.3.1 to CurseForge
 
 ## 1. Create the project (first time only)
 CurseForge → Authors → Create Project → World of Warcraft → Addons.
@@ -20,11 +20,11 @@ Project → Files → Upload File.
 
 | Field | Value |
 |---|---|
-| File | `ReagentCheck-0.3.0.zip` |
-| Display name | ReagentCheck 0.3.0 |
+| File | `ReagentCheck-0.3.1.zip` |
+| Display name | ReagentCheck 0.3.1 |
 | Release type | **Alpha** |
 | Game version | WoW Forever 1.60.1 |
-| Changelog | paste the `# ReagentCheck 0.3.0` section of `CHANGELOG.md` (type: Markdown) |
+| Changelog | paste the `# ReagentCheck 0.3.1` section of `CHANGELOG.md` (type: Markdown) |
 
 ## 3. Relations
 None. ReagentCheck has no dependencies. It works alongside AHledger's tooltip lines.

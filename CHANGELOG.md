@@ -1,3 +1,9 @@
+# ReagentCheck 0.3.1
+
+## Fixed
+- The **(skill up)** tag now has the color of the best skill-up recipe on that line (yellow
+  when the best is yellow, green when green) instead of always orange.
+
 # ReagentCheck 0.3.0
 
 ## New

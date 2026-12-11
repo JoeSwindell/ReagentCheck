@@ -8,7 +8,7 @@ local ADDON, ns = ...
 
 local RC = {}
 ns.RC = RC
-RC.VERSION = "0.3.0"
+RC.VERSION = "0.3.1"
 
 local BASIC_REAGENT = 1 -- Enum.CraftingReagentType.Basic
 
